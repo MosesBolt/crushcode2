@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CrushCode (CC)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,sans-serif;
+    background:radial-gradient(circle at top,#2b0f3f,#0b0614);
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+.app{
+    width:380px;
+    background:linear-gradient(180deg,#1c0b2e,#12081f);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 25px 70px rgba(0,0,0,.7);
+}
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.logo{font-size:22px;font-weight:700;color:#ff5fa2}
+.tagline{font-size:12px;opacity:.8}
+
+.tabs{
+    display:flex;
+    margin:15px 0;
+    background:#1a0d2d;
+    border-radius:14px;
+    overflow:hidden;
+}
+.tab{
+    flex:1;
+    text-align:center;
+    padding:10px;
+    cursor:pointer;
+    font-size:13px;
+    opacity:.6;
+}
+.tab.active{
+    background:linear-gradient(135deg,#ff4d9d,#ff7cc9);
+    opacity:1;
+    font-weight:600;
+}
+
+.section{display:none}
+.section.active{display:block}
+
+input,textarea,button{
+    width:100%;
+    border:none;
+    outline:none;
+    border-radius:12px;
+    padding:12px;
+    margin-top:10px;
+    font-size:14px;
+}
+input,textarea{background:#241038;color:#fff}
+textarea{resize:none;height:70px}
+
+button{
+    cursor:pointer;
+    font-weight:600;
+    background:linear-gradient(135deg,#ff4d9d,#ff7cc9);
+    color:#fff;
+}
+.whatsapp{
+    background:linear-gradient(135deg,#1ed760,#25d366);
+}
+.result{
+    margin-top:12px;
+    background:rgba(255,255,255,.06);
+    padding:12px;
+    border-radius:12px;
+    font-size:14px;
+}
+small{opacity:.6;font-size:11px}
+</style>
+</head>
+
+<body>
+<div class="app">
+    <div class="header">
+        <div class="logo">💘 CrushCode</div>
+        <div class="tagline">Lock in your vibes</div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active">💖 Match</div>
+        <div class="tab">🔐 Password</div>
+        <div class="tab">🔢 PIN</div>
+        <div class="tab">🤖 RizzBot</div>
+    </div>
+
+    <!-- MATCH -->
+    <div class="section active">
+        <input id="name1" placeholder="Your name">
+        <input id="name2" placeholder="Crush's name">
+        <textarea id="message" placeholder="Secret message 💌"></textarea>
+        <button onclick="match()">MATCH 🔥</button>
+        <div class="result" id="matchOut"></div>
+        <button class="whatsapp" onclick="shareLink()">Share Link 💚</button>
+        <button class="whatsapp" onclick="replyAnon()">Reply Anonymously 👀</button>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="section">
+        <button onclick="genPassword()">Generate Password</button>
+        <div class="result" id="passOut"></div>
+    </div>
+
+    <!-- PIN -->
+    <div class="section">
+        <button onclick="genPIN()">Generate PIN</button>
+        <div class="result" id="pinOut"></div>
+    </div>
+
+    <!-- RIZZBOT -->
+    <div class="section">
+        <button onclick="rizz()">Generate Pickup Line 💘</button>
+        <div class="result" id="rizzOut"></div>
+        <small>🤖 Runs locally. No internet.</small>
+    </div>
+</div>
+
+<script>
+/* ---------- TAB LOGIC ---------- */
+const tabs=document.querySelectorAll(".tab");
+const sections=document.querySelectorAll(".section");
+tabs.forEach((t,i)=>{
+    t.onclick=()=>{
+        tabs.forEach(x=>x.classList.remove("active"));
+        sections.forEach(s=>s.classList.remove("active"));
+        t.classList.add("active");
+        sections[i].classList.add("active");
+    }
+});
+
+/* ---------- MATCH ---------- */
+function match(){
+    const n1=name1.value.trim();
+    const n2=name2.value.trim();
+    if(!n1||!n2)return;
+
+    const score=(n1.length*n2.length*7)%100+1;
+    const nick=n1.slice(0,2)+n2.slice(-2);
+    const pass=nick+"#"+score;
+
+    matchOut.innerHTML=`
+    💘 <b>Match:</b> ${score}%<br>
+    🧠 <b>Nickname:</b> ${nick}<br>
+    🔐 <b>Password idea:</b> ${pass}<br>
+    🧩 <b>Memory hint:</b> "${n1}+${n2}+match score"
+    `;
+}
+
+/* ---------- SHARE LINK ---------- */
+function encode(d){
+    return btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+}
+function decode(s){
+    return JSON.parse(decodeURIComponent(escape(atob(s))));
+}
+
+function shareLink(){
+    const data={
+        n1:name1.value,
+        n2:name2.value,
+        msg:message.value
+    };
+    const link=location.origin+location.pathname+"?cc="+encode(data);
+    navigator.clipboard.writeText(link);
+    alert("Link copied 😌");
+}
+
+function replyAnon(){
+    const txt="👀 Someone replied anonymously via CrushCode 💘";
+    window.open("https://wa.me/?text="+encodeURIComponent(txt));
+}
+
+(function autoLoad(){
+    const p=new URLSearchParams(location.search);
+    if(p.has("cc")){
+        const d=decode(p.get("cc"));
+        matchOut.innerHTML=`💌 <b>Message for you:</b><br>${d.msg||"Someone likes you 👀"}`;
+    }
+})();
+
+/* ---------- PASSWORD ---------- */
+function genPassword(){
+    const chars="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
+    let p="";
+    for(let i=0;i<12;i++){
+        p+=chars[Math.floor(Math.random()*chars.length)];
+    }
+    passOut.innerHTML=`🔐 <b>Password:</b> ${p}`;
+}
+
+/* ---------- PIN ---------- */
+function genPIN(){
+    pinOut.innerHTML=`🔢 <b>PIN:</b> ${Math.floor(1000+Math.random()*9000)}`;
+}
+
+/* ---------- RIZZBOT ---------- */
+const pickupLines=[
+    "Are you Wi-Fi? Because I’m feeling the connection.",
+    "You must be a password, because I keep forgetting everything else.",
+    "Is your name Google? You’ve got everything I’m searching for.",
+    "You + me = strong encryption.",
+    "Are you my PIN? Because you unlock something important."
+];
+
+/* Expand to thousands locally */
+(function expandRizz(){
+    const metaphors=["Wi-Fi","encryption key","battery","dark mode","lockscreen","passcode"];
+    const endings=["you unlocked my heart","my brain lagged","I lost focus","everything synced"];
+    for(let i=0;i<1200;i++){
+        pickupLines.push(
+            `Are you ${metaphors[i%metaphors.length]}? Because ${endings[i%endings.length]}.`
+        );
+    }
+})();
+
+function rizz(){
+    const line=pickupLines[Math.floor(Math.random()*pickupLines.length)];
+    rizzOut.innerHTML="💬 "+line;
+}
+</script>
+
+</body>
+</html>
